@@ -284,7 +284,7 @@ jobs:
           echo "GET /api/v1/hospitais (com raio) -> HTTP $HTTP_CODE"
           if [ "$HTTP_CODE" != "200" ]; then
             echo "ERRO: a listagem por raio falhou. Suspeite dos indices geoespaciais"
-            echo "      (spring.data.mongodb.auto-index-creation e @GeoSpatialIndexed type)."
+            echo "      (migracao V001IndicesIniciais, ARQ-07; no dev, tambem o auto-index-creation)."
             [ -s /tmp/raio.json ] && head -c 800 /tmp/raio.json
             exit 1
           fi
