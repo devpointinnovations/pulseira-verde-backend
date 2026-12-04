@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * somam 38; o catálogo público (ARQ-01 — `GET /api/v1/catalogo`) soma 39; a configuração remota
  * (ARQ-09 — `GET /api/v1/configuracao` e `PUT /api/v1/admin/configuracao`) soma 41; os indicadores do catálogo
  * (`GET /api/v1/catalogo/indicadores`) somam 42; a sessão do Painel Admin com o refresh em cookie
- * (ADR-013 — `/auth/painel/login`, `/auth/painel/refresh` e `/auth/painel/logout`) soma 45; a troca de unidade da visita (RN-05, `PATCH /api/v1/visitas/{id}/hospital`) soma **46**. Este teste mede o total de operações que o springdoc realmente gera, não
+ * (ADR-013 — `/auth/painel/login`, `/auth/painel/refresh` e `/auth/painel/logout`) soma 45; a troca de unidade da visita (RN-05, `PATCH /api/v1/visitas/{id}/hospital`) soma 46; a contagem de feedbacks do painel (F-11, `GET /api/v1/admin/feedbacks/contagem`, ADMIN) soma **47**. Este teste mede o total de operações que o springdoc realmente gera, não
  * presume que bateu.</p>
  */
 @Testcontainers
@@ -84,7 +84,7 @@ class OpenApiContratoTest {
             }
         }
 
-        assertThat(operacoes).isEqualTo(46);
+        assertThat(operacoes).isEqualTo(47);
     }
 
     /**

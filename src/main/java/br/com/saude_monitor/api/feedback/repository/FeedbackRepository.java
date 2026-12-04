@@ -43,4 +43,11 @@ public interface FeedbackRepository extends MongoRepository<FeedbackDocument, St
      * {@code existsByVisitaId} chamado dentro de um loop.
      */
     List<FeedbackDocument> findByVisitaIdIn(Collection<String> visitaIds);
+
+    /**
+     * Quantos feedbacks foram criados a partir de {@code desde}, de qualquer hospital —
+     * KPI "Feedbacks (90 dias)" da visão geral do painel (F-11). Conta no Mongo pelo
+     * índice de {@code criadoEm}, sem carregar os documentos.
+     */
+    long countByCriadoEmGreaterThanEqual(Instant desde);
 }
