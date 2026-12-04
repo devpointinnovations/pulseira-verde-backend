@@ -103,6 +103,8 @@ public class SecurityConfig {
                         // grupo admin fica junto). Sem esta linha, cairia em anyRequest().authenticated()
                         // e qualquer USER autenticado enxergaria os inativos.
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/hospitais").hasRole("ADMIN")
+                        // Contagem de feedbacks da visão geral do painel (F-11): só o agregado, ADMIN.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/feedbacks/contagem").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/hospitais/**").permitAll()
                         // Camadas geográficas (F-11, §5): divisão administrativa/de saúde é
                         // dado público — mesmo regime dos GET de hospitais.
