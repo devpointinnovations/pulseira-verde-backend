@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 @Component
 public class FiltroSentryLgpd implements SentryOptions.BeforeSendCallback, SentryOptions.BeforeBreadcrumbCallback {
 
-    private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+");
+    private static final Pattern EMAIL = Pattern.compile("[\\w.+-]++@[\\w-]++\\.[\\w.-]++");
     private static final Pattern JWT = Pattern.compile("eyJ[\\w-]+\\.[\\w-]+\\.[\\w-]+");
     /** Grau decimal com 4 casas ou mais (~11 m): é assim que lat/lon aparecem em mensagens. */
     private static final Pattern COORDENADA = Pattern.compile("-?\\b\\d{1,3}\\.\\d{4,}\\b");
