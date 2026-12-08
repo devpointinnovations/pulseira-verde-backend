@@ -34,6 +34,7 @@ import br.com.saude_monitor.api.visita.service.PresencaVisita;
 import br.com.saude_monitor.api.visita.service.VisitaDono;
 import br.com.saude_monitor.api.visita.service.VisitaService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -61,6 +62,7 @@ import java.util.stream.Collectors;
  * conflito de geofences sobrepostos — E2-04/RN-05), checkout, heartbeat (E2-09/RN-23),
  * sinalização de tipo de permanência (E2-10/RN-24) e o job de expiração (E2-03/RN-04).</p>
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class VisitaServiceImpl implements VisitaService {
@@ -172,6 +174,11 @@ public class VisitaServiceImpl implements VisitaService {
             }
             return responderVisitaJaAtiva(vencedora, hospitalId);
         }
+        // Sem ids nem posição (LGPD): o atraso entre a entrada e o recebimento mostra se o app
+        // confirmou na hora (RN-01, ~2 min) ou só quando foi aberto (teste de campo de 07/12/2026).
+        log.info("[Visita] Check-in criado: origem={}, horaDoAparelho={}, atrasoSegundos={}, alternativas={}",
+                request.origem(), !entrada.equals(agora), Duration.between(entrada, agora).toSeconds(),
+                resolucao.alternativas().size());
         return CheckinResponse.builder()
                 .id(salva.getId())
                 .hospitalId(salva.getHospitalId())
@@ -269,6 +276,9 @@ public class VisitaServiceImpl implements VisitaService {
         apagarPontos(update);
 
         VisitaDocument salva = atualizarSeAtiva(id, update);
+        log.info("[Visita] Checkout: horaDoAparelho={}, atrasoSegundos={}, duracaoMinutos={}, status={}",
+                !saida.equals(agora), Duration.between(saida, agora).toSeconds(), salva.getDuracaoMinutos(),
+                salva.getStatus());
         return CheckoutResponse.builder()
                 .id(salva.getId())
                 .saida(salva.getSaida())
@@ -398,6 +408,10 @@ public class VisitaServiceImpl implements VisitaService {
                 .findByStatusAndUltimoHeartbeatBefore(StatusVisita.EM_ATENDIMENTO, corte).stream()
                 .filter(v -> Duration.between(ultimoSinalDe(v), agora).compareTo(LIMITE_GPS_INTERROMPIDO) > 0)
                 .toList();
+        if (!semSinal.isEmpty()) {
+            log.info("[GpsInterrompido] {} visita(s) sem sinal há mais de {} min; encerrando como GPS_INTERROMPIDO",
+                    semSinal.size(), LIMITE_GPS_INTERROMPIDO.toMinutes());
+        }
 
         semSinal.forEach(v -> {
             // Preserva a duração parcial calculada a partir do último sinal (heartbeat ou posição),
@@ -678,6 +692,8 @@ public class VisitaServiceImpl implements VisitaService {
         if (salva == null) {
             throw new ConflitoException("Visita já encerrada.");
         }
+        log.info("[Visita] Checkout corrigiu visita encerrada sem sinal: atrasoSegundos={}, duracaoMinutos={}",
+                Duration.between(saida, agora).toSeconds(), salva.getDuracaoMinutos());
         return CheckoutResponse.builder()
                 .id(salva.getId())
                 .saida(salva.getSaida())
@@ -726,6 +742,12 @@ public class VisitaServiceImpl implements VisitaService {
      */
     private static Instant resolverMomento(Instant ocorridoEm, Instant agora) {
         if (!isMomentoOfflineAceito(ocorridoEm, agora)) {
+            if (ocorridoEm != null) {
+                // Relógio do aparelho muito errado ou fila parada há mais de 24h: vira aviso no
+                // Sentry, porque a visita passa a contar da hora do servidor.
+                log.warn("[Visita] ocorridoEm fora da janela aceita (atrasoSegundos={}); usando a hora do servidor",
+                        Duration.between(ocorridoEm, agora).toSeconds());
+            }
             return agora;
         }
         // Relógio levemente adiantado, dentro da tolerância: não deixa o evento no futuro.
