@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * No perfil {@code prod} o contrato OpenAPI e o Swagger UI não são servidos (SEG-07).
- * Em desenvolvimento e homologação continuam públicos ({@link OpenApiContratoTest}).
+ * Só o perfil {@code dev} os serve ({@link OpenApiDevTest}); homologação também fica desligada.
  */
 @Testcontainers
 @SpringBootTest
