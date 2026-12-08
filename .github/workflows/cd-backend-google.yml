@@ -172,10 +172,13 @@ jobs:
           # RESEND_API_KEY (10/09/2026, feature "esqueci minha senha") segue o
           # mesmo padrao: homologacao falha ate existir RESEND_API_KEY_HOM, producao
           # ate existir RESEND_API_KEY_PROD.
+          # SENTRY_DSN (08/12/2026, projeto Sentry pulseira-verde-backend): homologacao usa o
+          # mesmo secret SENTRY_DSN, sem sufixo; producao usa SENTRY_DSN_PROD e falha ate existir.
           secrets: |
             MONGO_URI=MONGO_URI${{ needs.resolve-env.outputs.secret_suffix }}:latest
             JWT_SECRET=JWT_SECRET${{ needs.resolve-env.outputs.secret_suffix }}:latest
             RESEND_API_KEY=RESEND_API_KEY${{ needs.resolve-env.outputs.secret_suffix }}:latest
+            SENTRY_DSN=SENTRY_DSN${{ needs.resolve-env.outputs.secret_suffix == '_PROD' && '_PROD' || '' }}:latest
           # O seed de admin fica DESLIGADO ate existirem os secrets ADMIN_EMAIL e
           # ADMIN_SENHA. Desde o SEG-07 nao ha mais senha padrao no codigo e o seed
           # ligado sem os dois (ou com senha curta) derruba o boot; o `false` explicito

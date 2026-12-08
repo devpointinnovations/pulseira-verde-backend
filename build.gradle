@@ -33,6 +33,10 @@ dependencies {
 	implementation 'me.paulschwarz:spring-dotenv:4.0.0'
 
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	// Erros e avisos no Sentry (teste de campo de 07/12/2026): o starter liga o SDK só quando
+	// SENTRY_DSN existe, e o sentry-logback manda log WARN/ERROR como evento e INFO como trilha.
+	implementation 'io.sentry:sentry-spring-boot-4-starter:8.67.0'
+	implementation 'io.sentry:sentry-logback:8.67.0'
 	// Latência (p50/p95/p99) e taxa de erro por endpoint, exportadas em /actuator/prometheus (E8-06).
 	implementation 'io.micrometer:micrometer-registry-prometheus'
 	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
