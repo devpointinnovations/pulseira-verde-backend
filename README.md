@@ -98,6 +98,13 @@ Get-Content .env | ForEach-Object {
 .\gradlew.bat bootRun
 ```
 
+O Swagger UI e o `/v3/api-docs` ficam desligados sem perfil, em homologação e em produção
+(SEG-07); só o perfil `dev` os liga. Para vê-los localmente sem carregar o perfil `dev`:
+
+```powershell
+.\gradlew.bat bootRun --args="--springdoc.api-docs.enabled=true --springdoc.swagger-ui.enabled=true"
+```
+
 ---
 
 ## Endpoints

@@ -42,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = "app.geofence.reconciliacao.enabled=false")
+@TestPropertySource(properties = {"app.geofence.reconciliacao.enabled=false", "springdoc.api-docs.enabled=true", "springdoc.swagger-ui.enabled=true"})
 class OpenApiContratoTest {
 
     /** Chaves de verbo HTTP que o OpenAPI usa sob cada entrada de `paths`. */
