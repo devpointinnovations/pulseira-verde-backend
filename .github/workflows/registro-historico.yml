@@ -48,8 +48,8 @@ jobs:
           # O numero nao pode ser seguido de outro digito (evita casar #3 com #35).
           LINHA="^\+\| \*\*M-[0-9]+\*\* \|.*${REPO_LABEL} #${PR_NUM}([^0-9]|$)"
           achou=""
-          for n in $(gh api --paginate "repos/$DOCS/pulls" -f state=open -f base=develop -f per_page=100 --jq '.[].number'); do
-            if gh api --paginate "repos/$DOCS/pulls/$n/files" -f per_page=100 \
+          for n in $(gh api -X GET --paginate "repos/$DOCS/pulls" -f state=open -f base=develop -f per_page=100 --jq '.[].number'); do
+            if gh api -X GET --paginate "repos/$DOCS/pulls/$n/files" -f per_page=100 \
                  --jq '.[] | select(.filename | endswith("Historico-Melhorias.md")) | .patch // empty' \
                  | grep -E "$LINHA" > /dev/null; then
               achou="$n"; break
