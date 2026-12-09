@@ -1,0 +1,62 @@
+# Check obrigatorio "Registro no Historico": todo PR de codigo para a develop
+# precisa de uma linha no indice de Historico-Melhorias.md em um PR aberto do
+# pulseira-verde-docs (develop) que cite este numero de PR.
+name: Registro no Historico
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  registro-historico:
+    name: Registro no Historico
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verificar segredos do GitHub App de leitura do docs
+        env:
+          APP_ID: ${{ secrets.DOCS_REGISTRO_APP_ID }}
+          APP_KEY: ${{ secrets.DOCS_REGISTRO_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
+            echo "::error::Faltam os segredos DOCS_REGISTRO_APP_ID e DOCS_REGISTRO_APP_PRIVATE_KEY (GitHub App com leitura do pulseira-verde-docs)."
+            exit 1
+          fi
+
+      - name: Gerar token de leitura do pulseira-verde-docs
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.DOCS_REGISTRO_APP_ID }}
+          private-key: ${{ secrets.DOCS_REGISTRO_APP_PRIVATE_KEY }}
+          owner: devpointinnovations
+          repositories: pulseira-verde-docs
+
+      - name: Procurar o registro no Historico
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          REPO_LABEL: backend
+        run: |
+          set -euo pipefail
+          DOCS=devpointinnovations/pulseira-verde-docs
+          # Linha do indice (tabela "| **M-nnn** | ...") que cita "backend #PR_NUM".
+          # O numero nao pode ser seguido de outro digito (evita casar #3 com #35).
+          LINHA="^\+\| \*\*M-[0-9]+\*\* \|.*${REPO_LABEL} #${PR_NUM}([^0-9]|$)"
+          achou=""
+          for n in $(gh api -X GET --paginate "repos/$DOCS/pulls" -f state=open -f base=develop -f per_page=100 --jq '.[].number'); do
+            if gh api -X GET --paginate "repos/$DOCS/pulls/$n/files" -f per_page=100 \
+                 --jq '.[] | select(.filename | endswith("Historico-Melhorias.md")) | .patch // empty' \
+                 | grep -E "$LINHA" > /dev/null; then
+              achou="$n"; break
+            fi
+          done
+          if [ -z "$achou" ]; then
+            echo "::error::Nenhum PR aberto no pulseira-verde-docs (develop) acrescenta a linha de ${REPO_LABEL} #${PR_NUM} em Historico-Melhorias.md. Abra o PR de registro antes do merge."
+            exit 1
+          fi
+          echo "Registro encontrado no PR de docs #$achou."
