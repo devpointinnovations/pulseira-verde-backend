@@ -56,6 +56,12 @@ jobs:
             fi
           done
           if [ -z "$achou" ]; then
+            # Registro ja mergeado: o indice na develop do docs tambem vale.
+            if gh api -X GET "repos/$DOCS/contents/Documentos/09-melhoria-continua/Historico-Melhorias.md" -H "Accept: application/vnd.github.raw" -f ref=develop | grep -E "^\| \*\*M-[0-9]+\*\* \|.*${REPO_LABEL} #${PR_NUM}([^0-9]|$)" > /dev/null; then
+              achou="develop"
+            fi
+          fi
+          if [ -z "$achou" ]; then
             echo "::error::Nenhum PR aberto no pulseira-verde-docs (develop) acrescenta a linha de ${REPO_LABEL} #${PR_NUM} em Historico-Melhorias.md. Abra o PR de registro antes do merge."
             exit 1
           fi
